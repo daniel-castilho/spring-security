@@ -22,6 +22,7 @@ public class TokenConfig {
 
         return JWT.create()
                 .withClaim("userId", user.getId())
+                .withClaim("roles", user.getRoles().stream().map(Enum::name).toList())
                 .withSubject(user.getEmail())
                 .withExpiresAt(expiresAt)
                 .withIssuedAt(now)
@@ -33,19 +34,19 @@ public class TokenConfig {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             long leeway = 60;
-            
+
             DecodedJWT jwt = JWT.require(algorithm)
                     .acceptLeeway(leeway)
                     .build()
                     .verify(token);
-            
+
             return Optional.of(JWTUserData.builder()
                     .userId(jwt.getClaim("userId").asLong())
                     .email(jwt.getSubject())
+                    .roles(jwt.getClaim("roles").asList(String.class))
                     .build());
-                    
+
         } catch (JWTVerificationException ex) {
-            System.err.println("Token validation failed: " + ex.getMessage());
             return Optional.empty();
         }
     }
