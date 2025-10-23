@@ -5,6 +5,7 @@ import dev.matheus.lf.security.dto.request.LoginRequest;
 import dev.matheus.lf.security.dto.request.RegisterUserRequest;
 import dev.matheus.lf.security.dto.response.LoginResponse;
 import dev.matheus.lf.security.dto.response.RegisterUserResponse;
+import dev.matheus.lf.security.entity.Role;
 import dev.matheus.lf.security.entity.User;
 import dev.matheus.lf.security.repository.UserRepository;
 import jakarta.validation.Valid;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Set;
 
 @RestController
 @RequestMapping("/auth")
@@ -50,11 +53,17 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest loginRequest) {
+    public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
         User newUser = new User();
-        newUser.setName(loginRequest.name());
-        newUser.setEmail(loginRequest.email());
-        newUser.setPassword(passwordEncoder.encode(loginRequest.password()));
+        newUser.setName(request.name());
+        newUser.setEmail(request.email());
+        newUser.setPassword(passwordEncoder.encode(request.password()));
+
+        if (request.role() != null) {
+            newUser.setRoles(Set.of(request.role()));
+        } else {
+            newUser.setRoles(Set.of(Role.ROLE_USER));
+        }
 
         userRepository.save(newUser);
 
